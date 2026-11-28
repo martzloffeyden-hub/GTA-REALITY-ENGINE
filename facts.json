@@ -1,0 +1,317 @@
+{
+  "name": "Reality Engine V",
+  "repo": "GTA-REALITY-ENGINE",
+  "assembly": "RealityEngineV",
+  "category": "workshop",
+  "tagline": "World realism layer: day length, crowds by hour, Southern California weather",
+  "summary": "Stretches the GTA day, fills and empties the streets by hour and weekday, and runs a Southern California climate (winter rain, June gloom fog, Santa Ana winds). Optional layers add injuries, wet-road grip, a handheld camera, an immersive radar and police that must see you speeding.",
+  "highlights": [
+    "Owns the density natives with an hour-by-weekday traffic and pedestrian curve built from Los Angeles patterns",
+    "Slower day (default 4x, a 3 h 12 min day) that resets to vanilla during missions",
+    "Markov-chain weather with a rain season, marine layer fog, smog and Santa Ana winds",
+    "Hands over crowd and weather to Extreme Weather during a storm through two AppDomain flags",
+    "Opt-in injuries, wet roads, immersive radar and witnessed speeding",
+    "Ctrl+J switches everything off and restores the original game"
+  ],
+  "how_it_works": "RealityRules holds all the curves and models and is unit tested. The script calls the four density multiplier natives every frame with values from the hour/weekday/rain curves, changes the weather every few minutes through SET_WEATHER_TYPE_OVERTIME_PERSIST following a month-dependent Markov chain, scales the game clock, and runs the optional body, driving, camera, radar and police subsystems. It reads LS_POPULATION_OVERRIDE and LS_WEATHER_OVERRIDE to step aside when another script owns those systems.",
+  "controls": [
+    {
+      "keys": "J",
+      "action": "Bulletin: time, weather, crowd, injury"
+    },
+    {
+      "keys": "Ctrl+J",
+      "action": "Switch everything off / on (the original game is restored)"
+    },
+    {
+      "keys": "Z",
+      "action": "Show the radar briefly when the immersive radar is enabled"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "ScriptHookVDotNet 3",
+      "version": "3.7.0 nightly (built against nightly.188)",
+      "required": true
+    },
+    {
+      "name": "Extreme Weather",
+      "version": "optional, sets the hand-over flags",
+      "required": false
+    }
+  ],
+  "config": [
+    {
+      "section": "General",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Enabled"
+    },
+    {
+      "section": "General",
+      "key": "Notifications",
+      "default": "true",
+      "description": "Notifications"
+    },
+    {
+      "section": "Time",
+      "key": "Enabled",
+      "default": "true",
+      "description": "A GTA day lasts 48 min. 4 = 3 h 12: 13-minute sunsets. 1 = original speed. Reset to 1 during missions."
+    },
+    {
+      "section": "Time",
+      "key": "SlowerThanVanilla",
+      "default": "4",
+      "description": "Slower than vanilla"
+    },
+    {
+      "section": "Population",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Crowd and traffic by hour and day (2 rush hours on weekdays, empty streets at 3 am, pedestrians going home when it rains). Also gains FPS at night."
+    },
+    {
+      "section": "Population",
+      "key": "MinTraffic",
+      "default": "0.15",
+      "description": "Min traffic"
+    },
+    {
+      "section": "Population",
+      "key": "MinPedestrians",
+      "default": "0.06",
+      "description": "Min pedestrians"
+    },
+    {
+      "section": "Weather",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Southern California climate: rain mostly from November to March, smog, winds."
+    },
+    {
+      "section": "Weather",
+      "key": "MinutesBetweenChanges",
+      "default": "14",
+      "description": "Minutes between changes"
+    },
+    {
+      "section": "Weather",
+      "key": "TransitionSeconds",
+      "default": "90",
+      "description": "Transition seconds"
+    },
+    {
+      "section": "Weather",
+      "key": "MorningMarineLayer",
+      "default": "true",
+      "description": "\"June gloom\": coastal fog at dawn that lifts around 9:30"
+    },
+    {
+      "section": "Weather",
+      "key": "SantaAnaWinds",
+      "default": "true",
+      "description": "Dry Santa Ana winds (Oct.-Feb.): InfernoPulse spreads fire with the wind"
+    },
+    {
+      "section": "Weather",
+      "key": "MorningForecast",
+      "default": "true",
+      "description": "Weather bulletin at 7 am"
+    },
+    {
+      "section": "Body",
+      "key": "Enabled",
+      "default": "false",
+      "description": "0 = health no longer regenerates by itself (medkit, ambulance, hospital)"
+    },
+    {
+      "section": "Body",
+      "key": "HealthRegenMultiplier",
+      "default": "0.0",
+      "description": "Health regen multiplier"
+    },
+    {
+      "section": "Body",
+      "key": "LimpBelowHealth",
+      "default": "0.45",
+      "description": "Health fraction: below it, limping (no sprint or jump)"
+    },
+    {
+      "section": "Body",
+      "key": "NoSprintWhenLimping",
+      "default": "true",
+      "description": "No sprint when limping"
+    },
+    {
+      "section": "Body",
+      "key": "BleedBelowHealth",
+      "default": "0.30",
+      "description": "Below it: slow bleeding, desaturated vision"
+    },
+    {
+      "section": "Body",
+      "key": "BleedHpPerMinute",
+      "default": "6",
+      "description": "Bleed hp per minute"
+    },
+    {
+      "section": "Body",
+      "key": "BleedStopsAtHealth",
+      "default": "0.05",
+      "description": "Bleeding alone does not kill: it stops at 5 % health"
+    },
+    {
+      "section": "Body",
+      "key": "InjuredVision",
+      "default": "true",
+      "description": "Injured vision"
+    },
+    {
+      "section": "Driving",
+      "key": "WetRoads",
+      "default": "false",
+      "description": "Grip of the player's vehicle depending on water on the road (dries in ~4 min)"
+    },
+    {
+      "section": "Driving",
+      "key": "GripOnSoakedRoad",
+      "default": "0.82",
+      "description": "Grip on soaked road"
+    },
+    {
+      "section": "Camera",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Handheld camera on foot (not in first person) and road vibrations"
+    },
+    {
+      "section": "Camera",
+      "key": "HandheldOnFoot",
+      "default": "0.12",
+      "description": "Handheld on foot"
+    },
+    {
+      "section": "Camera",
+      "key": "RoadVibrationMax",
+      "default": "0.35",
+      "description": "Road vibration max"
+    },
+    {
+      "section": "Hud",
+      "key": "ImmersiveRadar",
+      "default": "false",
+      "description": "Mini-map visible only in a vehicle, when aiming, wanted, GPS active or for PeekSeconds after the Z key (info)."
+    },
+    {
+      "section": "Hud",
+      "key": "PeekSeconds",
+      "default": "7",
+      "description": "Peek seconds"
+    },
+    {
+      "section": "Police",
+      "key": "WitnessedSpeeding",
+      "default": "false",
+      "description": "Replaces SpeedWanted: a police officer must SEE you above SpeedKmh."
+    },
+    {
+      "section": "Police",
+      "key": "SpeedKmh",
+      "default": "125",
+      "description": "Speed kmh"
+    },
+    {
+      "section": "Police",
+      "key": "WitnessRadiusMeters",
+      "default": "60",
+      "description": "Witness radius meters"
+    },
+    {
+      "section": "Police",
+      "key": "WitnessMs",
+      "default": "1200",
+      "description": "Witness ms"
+    },
+    {
+      "section": "Keys",
+      "key": "Toggle",
+      "default": "Control+J",
+      "description": "J is free: InfernoPulse only reacts to Shift+J, FuelShock only to Ctrl+Shift+J. Format: J, F2, Control+J, Shift+J... (one or two keys are enough)"
+    },
+    {
+      "section": "Keys",
+      "key": "Bulletin",
+      "default": "J",
+      "description": "Bulletin"
+    }
+  ],
+  "bus": {
+    "publishes": [],
+    "reads": [
+      {
+        "key": "LS_POPULATION_OVERRIDE",
+        "from": "Extreme Weather",
+        "meaning": "When true, another script owns crowd density: this mod stops calling the density natives"
+      },
+      {
+        "key": "LS_WEATHER_OVERRIDE",
+        "from": "Extreme Weather",
+        "meaning": "When true, another script owns weather and wind: this mod gives them back"
+      }
+    ]
+  },
+  "tests": {
+    "count": 41,
+    "bench": "tests/RealityTests.cs",
+    "what": "RealityRules: density curves and floors, interpolation and wrap, rain season and sky chain, marine layer, wind and Santa Ana, injury and bleeding, wetness and grip, road shake, witnessed speeding."
+  },
+  "stats": {
+    "cs_lines": 872,
+    "source_files": 3
+  },
+  "status": {
+    "level": "field-tested",
+    "evidence": "RealityEngineV.log has 73 lines over 2026-11-14 to 2026-11-16: 8 loads, 52 periodic STATS lines, 10 sky changes and 3 weather back-offs; no errors."
+  },
+  "compat": {
+    "legacy": "supported",
+    "enhanced_compile": "fails: namespace GTA.Input missing",
+    "enhanced_runtime": "untested"
+  },
+  "player_safety": "Body, wet-road, radar and police systems are off by default. Bleeding stops at 5 % health so it cannot kill, and a speeding record needs an officer who sees the car.",
+  "limitations": [
+    "One climate model for the whole map",
+    "Radar and camera natives can conflict with other mods; the radar state is re-applied when flipped",
+    "Legacy SHVDN3 only (Enhanced compile fails on GTA.Input)",
+    "Default-on parts change the player's game (slower days, crowds, weather, handheld camera)"
+  ],
+  "roadmap": [
+    "More regional weather variety",
+    "Enhanced SHVDN input support"
+  ],
+  "history": [
+    {
+      "date": "2026-11-14",
+      "event": "Reality Engine V 1.0 built, installed and first game session logged"
+    },
+    {
+      "date": "2026-11-15",
+      "event": "Refactoring notes and report written"
+    },
+    {
+      "date": "2026-11-16",
+      "event": "Last game session logged"
+    }
+  ],
+  "human_contributions": [
+    "The project owner wanted one mod to own population density with a time-of-day curve, so other mods copy the curve instead of calling the natives",
+    "The project owner asked for hand-over flags so Extreme Weather can take the sky and the crowd during storms",
+    "The project owner chose keys that do not clash with InfernoPulse (Shift+J) and FuelShock (Ctrl+Shift+J)"
+  ],
+  "source_matched": "RealityEngineV.dll in the project folder has the same SHA-256 as the one installed in the game scripts folder (62078D14...)",
+  "excluded": [
+    "Compiled DLL and test exe, installer and rollback scripts, BACKUP_INSTALLED folder",
+    "JOURNAL_REFONTE.md and the HTML report (French development notes with local paths)"
+  ]
+}

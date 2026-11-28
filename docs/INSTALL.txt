@@ -1,0 +1,26 @@
+Reality Engine V 1.0.0 - install
+
+World realism layer: day length, crowds by hour, Southern California weather
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookV matching your game build
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+  - Extreme Weather optional, sets the hand-over flags (optional)
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/RealityEngineV.dll
+     scripts/RealityEngineV.ini
+  3. Start story mode.
+
+CONTROLS
+  J                      Bulletin: time, weather, crowd, injury
+  Ctrl+J                 Switch everything off / on (the original game is restored)
+  Z                      Show the radar briefly when the immersive radar is enabled
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-REALITY-ENGINE
